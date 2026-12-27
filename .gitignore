@@ -1,5 +1,6 @@
 Discord.ipa
 Celeste.ipa
+Discord.apk
 discord-extracted/
 CelestePatch/obj/
 CelestePatch/.theos/
@@ -14,5 +15,8 @@ tools/*
 .idea/
 *.log
 temporary/**
-
 !tools/macho_check.py
+!tools/hermes_text.py
+!tools/resources.py
+!tools/source.py
+__pycache__/

@@ -1,27 +1,39 @@
 IPHONEOS_SDK ?= $(HOME)/theos/sdks/iPhoneOS16.5.sdk
-IPHONEOS_DEPLOYMENT_TARGET ?= 14.0
+IPHONEOS_DEPLOYMENT_TARGET ?= 16.0
 ARCH ?= arm64
 
 CC      := clang
-CFLAGS  := --target=$(ARCH)-apple-ios$(IPHONEOS_DEPLOYMENT_TARGET) \
+FLAGS   := --target=$(ARCH)-apple-ios$(IPHONEOS_DEPLOYMENT_TARGET) \
            -isysroot $(IPHONEOS_SDK) \
-           -arch $(ARCH) \
-           -fobjc-arc -Wall -Wno-deprecated-declarations -Os
+           -Wall -Wextra -Wno-unused-parameter -Werror -Os
+OBJC    := -fobjc-arc
+CXX     := -std=c++20 -stdlib=libc++
 
 LDFLAGS := -shared -dynamiclib -fuse-ld=lld \
-           -framework Foundation \
+           -framework Foundation -framework UIKit -lc++ -lobjc \
            -install_name @rpath/CelestePatch.dylib
 
-SRC     := CelestePatch.m
+HEADERS := address.h Celeste.h
+OBJ     := obj/address.o obj/Site.o obj/Patch.o obj/Script.o
 DYLIB   := CelestePatch.dylib
 
 .PHONY: all clean
 all: $(DYLIB)
 
-$(DYLIB): $(SRC)
-	@test -d "$(IPHONEOS_SDK)" || { echo "SDK introuvable: $(IPHONEOS_SDK)"; exit 1; }
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
+$(DYLIB): $(OBJ)
+	$(CC) $(FLAGS) $(LDFLAGS) -o $@ $^
 	@echo "built $@ ($$(stat -c '%s' $@) bytes, arch $(ARCH))"
 
+obj/%.o: %.c $(HEADERS) | obj
+	$(CC) $(FLAGS) -c -o $@ $<
+obj/%.o: %.m $(HEADERS) | obj
+	$(CC) $(FLAGS) $(OBJC) -c -o $@ $<
+obj/%.o: %.mm $(HEADERS) | obj
+	$(CC) $(FLAGS) $(OBJC) $(CXX) -c -o $@ $<
+
+obj:
+	@test -d "$(IPHONEOS_SDK)" || { echo "missing SDK: $(IPHONEOS_SDK)"; exit 1; }
+	mkdir -p obj
+
 clean:
-	rm -f $(DYLIB)
+	$(RM) $(DYLIB) $(OBJ)
