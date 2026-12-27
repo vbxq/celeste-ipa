@@ -12,12 +12,36 @@
       "iconURL": "https://raw.githubusercontent.com/vbxq/celeste-ipa/main/icon.png",
       "versions": [
         {
-          "version": "331.0",
-          "date": "2026-11-19",
+          "version": "359.0",
+          "date": "2026-12-28",
           "downloadURL": "https://github.com/vbxq/celeste-ipa/releases/latest/download/Celeste.ipa",
-          "size": 100687859
+          "size": 65581071,
+          "buildVersion": "127764",
+          "sha256": "5451f7b2884a3d4934c23df5c7f8cf1d689be51286f1f8bfa5273377033da131",
+          "minOSVersion": "16.0",
+          "localizedDescription": "Celeste 1.1.0"
         }
-      ]
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSBluetoothAlwaysUsageDescription": "To connect to your devices",
+          "NSBluetoothPeripheralUsageDescription": "To connect to your devices",
+          "NSCameraUsageDescription": "By allowing access to your camera, you can take pictures and others will be able to see you in voice and video calls.",
+          "NSContactsUsageDescription": "We can help you find people you know on Celeste. Your contacts will be regularly sent to us so you can connect with friends. You can turn this off any time.",
+          "NSLocalNetworkUsageDescription": "Allow Celeste access to your local network to find devices using the same internet connection.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "To enable services that require location",
+          "NSLocationAlwaysUsageDescription": "To enable services that require location",
+          "NSLocationWhenInUseUsageDescription": "To enable services that require location",
+          "NSMicrophoneUsageDescription": "By allowing access to your microphone, you'll be able to talk in calls.",
+          "NSPhotoLibraryAddUsageDescription": "By allowing access to your library, you'll be able to download photos and videos.",
+          "NSPhotoLibraryUsageDescription": "By allowing us access to your photos, you will be able to upload images as an avatar, server icon, and more, and you can send photos and videos to your friends and communities.",
+          "NSScreenCaptureUsageDescription": "By allowing access to your screen, you can go live and share it with others in voice and video calls.",
+          "NSUserTrackingUsageDescription": "Celeste does not track you."
+        }
+      }
     }
   ]
 }
