@@ -15,8 +15,8 @@ static const HostRedirect kRedirects[] = {
     { "cdn.discord.com",        "cdn.celeste.gg",           NO  },
     { "media.discordapp.net",   "media.celeste.gg",         NO  },
     { "images.discordapp.net",  "media.celeste.gg",         NO  },
-    { "discord.com",            "alpha.celeste.gg",         YES },
-    { "discordapp.com",         "alpha.celeste.gg",         YES },
+    { "discord.com",            "celeste.gg",               YES },
+    { "discordapp.com",         "celeste.gg",               YES },
 };
 static const size_t kRedirectsCount = sizeof(kRedirects) / sizeof(kRedirects[0]);
 
