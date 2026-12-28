@@ -6,7 +6,9 @@ IPA_IN="$(realpath -m "${1:-$ROOT/Discord.ipa}")"
 IPA_OUT="$(realpath -m "${2:-$ROOT/Celeste.ipa}")"
 # an android Discord.apk, for the sounds and fonts the app store only delivers to its own installations
 ANDROID="${ANDROID:-$ROOT/Discord.apk}"
-SCRIPT="${SCRIPT:-https://github.com/vbxq/celeste-patcher/releases/latest/download/celeste.js}"
+# the script of the android app too: beside this file, else the one of its newest release
+SCRIPT="${SCRIPT:-$ROOT/celeste.js}"
+[ -f "$SCRIPT" ] || SCRIPT="https://github.com/vbxq/celeste-patcher/releases/latest/download/celeste.js"
 # the share sheet, the screen broadcast and the lock screen only work with an app group of a paid apple team
 EXTENSIONS="${EXTENSIONS:-0}"
 EXTRACTED="${EXTRACTED:-$ROOT/discord-extracted}"
@@ -73,6 +75,8 @@ done
 for EXT in "$APP_DIR/PlugIns"/*.appex; do
     [ -d "$EXT" ] || continue
     NAME="$(basename "$EXT" .appex)"
+    # without the patch an extension would show discord the account of celeste
+    "$ROOT/tools/insert_dylib.py" --strip-codesig --inplace "@executable_path/../../Frameworks/$DYLIB_NAME" "$EXT/$NAME"
     sign "$EXT/$NAME" "gg.celeste.app.$NAME"
 done
 sign "$BINARY" gg.celeste.app

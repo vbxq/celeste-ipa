@@ -96,13 +96,14 @@ def main():
             lost = []
             for lib in m["load"]:
                 if lib.startswith("@"):
-                    tail = re.sub(r"^@(?:rpath|executable_path/Frameworks|loader_path)/", "", lib)
+                    tail = re.sub(r"^@(?:rpath|executable_path/(?:\.\./\.\./)?Frameworks|loader_path)/", "", lib)
                     if not os.path.exists(os.path.join(app, "Frameworks", tail)):
                         lost.append(lib)
             check(f"{path}: finds its libraries, is signed as it is", not lost and m["sign"] and pages_match(m), lost or f"ios {m['minos']}")
             check(f"{path}: its signature ends the file", sum(m["sign"]) == m["size"] == m["end"])
         main_code = code["Discord"]
         check("the patch is loaded", "@executable_path/Frameworks/CelestePatch.dylib" in main_code["load"])
+        check("and in every extension", all(any(d.endswith("/CelestePatch.dylib") for d in m["load"]) for p, m in code.items() if p.startswith("PlugIns/")))
         check("the engine is called where the patch calls it", macho_check.evaluates_at(os.path.join(app, "Discord")) == 8)
         check("the app and the patch agree on the oldest ios", info["MinimumOSVersion"] == code["Frameworks/CelestePatch.dylib"]["minos"] == main_code["minos"],
               info["MinimumOSVersion"])
