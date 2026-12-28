@@ -15,9 +15,9 @@
           "version": "359.0",
           "date": "2026-12-28",
           "downloadURL": "https://github.com/vbxq/celeste-ipa/releases/latest/download/Celeste.ipa",
-          "size": 65581071,
+          "size": 65581157,
           "buildVersion": "127764",
-          "sha256": "5451f7b2884a3d4934c23df5c7f8cf1d689be51286f1f8bfa5273377033da131",
+          "sha256": "2c3469a324773188c6e891d4569b2288f9114d276b942066e365001eae708069",
           "minOSVersion": "16.0",
           "localizedDescription": "Celeste 1.1.0"
         }

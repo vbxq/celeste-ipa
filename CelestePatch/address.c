@@ -57,7 +57,7 @@ static CelesteAnswer Put(const Parts *p, const char *host, char *out, size_t roo
 
 static const char *const kSite[] = {
     "discord.com", "ptb.discord.com", "canary.discord.com", "www.discord.com", "discordapp.com", "www.discordapp.com",
-    "ptb.discordapp.com", "canary.discordapp.com", "status.discord.com", "discord.gg", CELESTE_NAME, CELESTE_FORMER, NULL,
+    "ptb.discordapp.com", "canary.discordapp.com", "discord.gg", CELESTE_NAME, CELESTE_FORMER, NULL,
 };
 static const char *const kCdn[] = {"cdn.discordapp.com", "cdn.discord.com", NULL};
 static const char *const kMedia[] = {"media.discordapp.net", "images.discordapp.net", NULL};
@@ -113,6 +113,7 @@ CelesteAnswer CelesteAddress(const char *url, const char *site, char *out, size_
         if (media || (Begins(p.path, kCatalogue) && !OwnApplication(p.path))) return Put(&p, "media.celeste.gg", out, room);
         return Put(&p, "cdn.celeste.gg", out, room);
     }
+    if (Is(p.host, p.hostLen, "status.discord.com")) return Put(&p, "status.celeste.gg", out, room);
     if (Is(p.host, p.hostLen, "gateway.discord.gg")) return Put(&p, "alpha-gateway.celeste.gg", out, room);
     if (Is(p.host, p.hostLen, "remote-auth-gateway.discord.gg")) return Put(&p, "remote-auth-gateway.celeste.gg", out, room);
     return CELESTE_AS_IT_IS;

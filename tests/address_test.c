@@ -32,6 +32,7 @@ int main(void) {
     Is(CelesteAddress, "wss://gateway.discord.gg/?v=9", "wss://alpha-gateway.celeste.gg/?v=9");
     Is(CelesteAddress, "wss://gateway-fr-1.celeste.gg/?v=9", "as it is");
     Is(CelesteAddress, "wss://remote-auth-gateway.discord.gg/?v=2", "wss://remote-auth-gateway.celeste.gg/?v=2");
+    Is(CelesteAddress, "https://status.discord.com/api/v2/incidents/unresolved.json", "https://status.celeste.gg/api/v2/incidents/unresolved.json");
     // whole names only
     Is(CelesteAddress, "https://support.discord.com/hc/en-us", "as it is");
     Is(CelesteAddress, "https://notdiscord.com/", "as it is");
