@@ -61,17 +61,20 @@ void CelesteLearnSite(void) {
     NSString *was = [NSString stringWithContentsOfURL:kept encoding:NSUTF8StringEncoding error:nil];
     if ([was isEqualToString:@CELESTE_NAME]) atomic_store(&gSite, CELESTE_NAME);
 
-    CelesteFetch(@"https://" CELESTE_NAME "/api/v9/gateway", nil, NO, ^(NSHTTPURLResponse *response, NSData *data) {
-        NSInteger status = response.statusCode;
-        const char *now = status >= 200 && status < 300 ? CELESTE_NAME : status >= 300 && status < 400 ? CELESTE_FORMER : NULL;
-        if (!now) {
-            NSLog(@"[Celeste] celeste.gg answered %ld, still at %s", (long)status, CelesteSite());
-            return;
-        }
-        atomic_store(&gSite, now);
-        NSError *error = nil;
-        if (![@(now) writeToURL:kept atomically:YES encoding:NSUTF8StringEncoding error:&error])
-            NSLog(@"[Celeste] the name is not kept: %@", error);
-        NSLog(@"[Celeste] the site is at %s", now);
+    // away from the start of the app, which waits for nobody
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        CelesteFetch(@"https://" CELESTE_NAME "/api/v9/gateway", nil, NO, ^(NSHTTPURLResponse *response, NSData *data) {
+            NSInteger status = response.statusCode;
+            const char *now = status >= 200 && status < 300 ? CELESTE_NAME : status >= 300 && status < 400 ? CELESTE_FORMER : NULL;
+            if (!now) {
+                NSLog(@"[Celeste] celeste.gg answered %ld, still at %s", (long)status, CelesteSite());
+                return;
+            }
+            atomic_store(&gSite, now);
+            NSError *error = nil;
+            if (![@(now) writeToURL:kept atomically:YES encoding:NSUTF8StringEncoding error:&error])
+                NSLog(@"[Celeste] the name is not kept: %@", error);
+            NSLog(@"[Celeste] the site is at %s", now);
+        });
     });
 }

@@ -7,6 +7,7 @@ import argparse
 import bisect
 import collections
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -105,7 +106,7 @@ def kind(text, identifier):
 
 
 def names(b, write):
-    """(changed, left): lists of (kind, text)"""
+    """(changed, left): lists of (kind, text); b.spots gets the places in the file, (offset, 1 or 2 bytes a letter)"""
     spans = sorted((off, off + size, i) for i, (off, size, _, _) in enumerate(b.strings) if size)
     starts = [s[0] for s in spans]
     longest = max(e - o for o, e, _ in spans)
@@ -133,6 +134,7 @@ def names(b, write):
             continue
         changed.append((k, text))
         edits |= {(spot, step) for spot in spots}
+    b.spots = sorted((b.store + spot, step) for spot, step in edits)
     if write:
         for spot, step in edits:
             for n, c in enumerate(b"Celeste"):
@@ -169,6 +171,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("bundle")
     ap.add_argument("--write", action="store_true", help="change the bundle; without it only count")
+    ap.add_argument("--spots", action="store_true", help="print the places as json, for a program that changes this very bundle")
     ap.add_argument("--list", choices=["changed", "left"], help="print every string of that side")
     args = ap.parse_args()
     with open(args.bundle, "rb") as f:
@@ -179,7 +182,9 @@ def main():
             f.write(b.data)
         return 0
     changed, left = names(b, False)
-    if args.list:
+    if args.spots:
+        print(json.dumps({"sha1": bytes(b.data[-20:]).hex(), "size": len(b.data), "spots": b.spots}))
+    elif args.list:
         for k, text in sorted(changed if args.list == "changed" else left):
             print(f"{k}\t{text!r}")
     else:
