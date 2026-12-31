@@ -79,6 +79,31 @@ static BOOL Read(NSData *list, NSData *signature, CelesteEntry *entry) {
     return !why;
 }
 
+// the highest key that has signed a list this app believed, written by itself: nothing that removes a script removes it.
+// The key and not its place, which moves when a key is retired
+static NSURL *SeenKey(void) { return [CelesteFolder() URLByAppendingPathComponent:@"script.key"]; }
+static int SeenRank(void) {
+    NSString *key = [NSString stringWithContentsOfURL:SeenKey() encoding:NSUTF8StringEncoding error:nil];
+    for (int i = 0; key && i < (int)(sizeof kKeys / sizeof *kKeys); i++)
+        if (!strcmp(key.UTF8String, kKeys[i])) return i;
+    return 0;
+}
+
+static BOOL Believe(NSData *list, NSData *signature, CelesteEntry *entry) {
+    if (!Read(list, signature, entry)) return NO;
+    int seen = SeenRank();
+    if (entry->rank < seen) {
+        NSLog(@"[Celeste] the list is signed by a key that is not used any more");
+        return NO;
+    }
+    NSError *error = nil;
+    if (entry->rank > seen && ![@(kKeys[entry->rank]) writeToURL:SeenKey() atomically:YES encoding:NSUTF8StringEncoding error:&error]) {
+        NSLog(@"[Celeste] the key is not remembered: %@", error);
+        return NO;
+    }
+    return YES;
+}
+
 // what is kept is looked at again each time, its signature and its sum
 static NSData *Kept(CelesteEntry *entry, NSData **list) {
     NSData *all = [NSData dataWithContentsOfURL:Words()];
@@ -134,7 +159,7 @@ static void FetchNewest(NSData *keptList, int rank, int64_t running) {
         if (status != 200 || [list isEqualToData:keptList]) return;
         CelesteFetch([newest stringByAppendingString:@".sig"], 1024, YES, ^(NSInteger status, NSData *signature) {
             CelesteEntry entry;
-            if (status != 200 || !Read(list, signature, &entry) || !CelesteIsAbove(&entry, rank, running)) return;
+            if (status != 200 || !Believe(list, signature, &entry) || !CelesteIsAbove(&entry, rank, running)) return;
             NSString *address = [NSString stringWithFormat:@"%@download/v%s/celeste.js", kReleases, entry.version];
             CelesteFetch(address, (NSUInteger)entry.size, YES, ^(NSInteger status, NSData *script) {
                 if (status != 200) return;

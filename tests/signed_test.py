@@ -27,15 +27,25 @@ def main():
             getattr(lib, name).restype = ctypes.c_bool
         keys = (ctypes.c_char_p * len(all_["keys"]))(*[k.encode() for k in all_["keys"]])
 
-        def taken(case):
-            entry, text, body = Entry(), case["list"].encode(), case["body"].encode()
+        def read(case):
+            entry, text = Entry(), case["list"].encode()
             why = lib.CelesteReadList(text, ctypes.c_size_t(len(text)), case["signature"].encode(), all_["product"].encode(), all_["file"].encode(), keys, len(keys), ctypes.byref(entry))
-            if why:
-                return False
-            held = case["held"]
-            if held and not lib.CelesteIsAbove(ctypes.byref(entry), held["rank"], ctypes.c_int64(held["number"])):
-                return False
+            return None if why else entry
+
+        def whole(entry, case):
+            body = case["body"].encode()
             return lib.CelesteIsWhole(ctypes.byref(entry), body, ctypes.c_size_t(len(body)))
+
+        def taken(case):
+            entry, held = read(case), case["held"]
+            if not entry:
+                return False
+            if held:
+                before = read(held)
+                assert before and whole(before, held), case["name"]
+                if not lib.CelesteIsAbove(ctypes.byref(entry), before.rank, ctypes.c_int64(before.number)):
+                    return False
+            return whole(entry, case)
 
         wrong = [c["name"] for c in all_["cases"] if taken(c) != c["take"]]
         for v in all_["rfc8032"]:

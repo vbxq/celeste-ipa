@@ -29,10 +29,14 @@ def main():
         def case(name, take, text=None, sign=None, by=first, given=body, held=None, spoiled=None):
             text = words() if text is None else text
             sign = release.signature(by, text.encode()).hex() if sign is None else sign
-            cases.append({"name": name, "take": take, "list": spoiled if spoiled is not None else text, "signature": sign, "body": given, "held": held})
+            # a computer never goes back to an older program, whoever signs it
+            higher = held is None or release.order(json.loads(words() if text is None else text)["version"]) > release.order(held["version"]) if take else False
+            cases.append({"name": name, "take": take, "take_by_version": higher, "list": spoiled if spoiled is not None else text, "signature": sign, "body": given, "held": held})
 
         def held(version, number, rank=0):
-            return {"version": version, "number": number, "rank": rank}
+            """what the client took before, whole: each reader makes itself hold it by its own means"""
+            text = words(version, number)
+            return {"version": version, "list": text, "signature": release.signature([first, spare][rank], text.encode()).hex(), "body": body}
 
         good = release.signature(first, words().encode())
         case("the first one", True)

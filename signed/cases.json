@@ -9,6 +9,7 @@
   {
    "name": "the first one",
    "take": true,
+   "take_by_version": true,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -17,18 +18,21 @@
   {
    "name": "a newer one",
    "take": true,
+   "take_by_version": true,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "1.2.2",
-    "number": 11,
-    "rank": 0
+    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.2\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 11\n  }\n ]\n}\n",
+    "signature": "1ae87af7a073830ac1c32aeef2d2174fab0c10f5593a59c9fee415149800451f10a5e72786f055b1e103541ae7057ca926bf1f3d13849d60c0248948d430ad0a",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "a line after the signature",
    "take": true,
+   "take_by_version": true,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802\n",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -37,6 +41,7 @@
   {
    "name": "signed by the spare key",
    "take": true,
+   "take_by_version": true,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "7162b47dc70f0cff9a63580315fa438df13383888f81ac77f0d98ad4fce702e08425a5dc2a140144caff18e44e5f4ec7442a0639b040c518c6395b551787ef0b",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -45,30 +50,35 @@
   {
    "name": "the spare key outranks a high number of the first",
    "take": true,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "7162b47dc70f0cff9a63580315fa438df13383888f81ac77f0d98ad4fce702e08425a5dc2a140144caff18e44e5f4ec7442a0639b040c518c6395b551787ef0b",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "9.9.9",
-    "number": 1000000,
-    "rank": 0
+    "list": "{\n \"product\": \"android\",\n \"version\": \"9.9.9\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 1000000\n  }\n ]\n}\n",
+    "signature": "a322a2c9a1a16ce87ff0e11437b973fe5e875683b2e1c09613d5c089f672a0abda9aacd657369914423b686599ff12b91f58c85ffb9737bcf2ec3856299caf0e",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "the first key after the spare one",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "1.0.0",
-    "number": 3,
-    "rank": 1
+    "list": "{\n \"product\": \"android\",\n \"version\": \"1.0.0\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 3\n  }\n ]\n}\n",
+    "signature": "b0c70bfed042279d10c6265158da59a6ebb31518302a3125bccc8fe3fe5c1166429d45ad732cb62cadb1e8410d04e9beed05bcfe5cff7baae4356c957b888e00",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "the file was changed",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 2; // celeste-script:12\n",
@@ -77,6 +87,7 @@
   {
    "name": "the file was cut",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; ",
@@ -85,6 +96,7 @@
   {
    "name": "the file is longer",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n ",
@@ -93,6 +105,7 @@
   {
    "name": "the file is empty",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "",
@@ -101,6 +114,7 @@
   {
    "name": "the list was changed",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 13\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -109,6 +123,7 @@
   {
    "name": "the list was cut",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -117,6 +132,7 @@
   {
    "name": "the list is empty",
    "take": false,
+   "take_by_version": false,
    "list": "",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -125,42 +141,49 @@
   {
    "name": "the same version again",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "1.2.3",
-    "number": 12,
-    "rank": 0
+    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
+    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "an old version again",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c277eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "1.3.0",
-    "number": 14,
-    "rank": 0
+    "list": "{\n \"product\": \"android\",\n \"version\": \"1.3.0\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 14\n  }\n ]\n}\n",
+    "signature": "7eeed6c212e323d570f4c576746f2f4945eafef3df2640c78607928c6e40dff0a8fac6cf915c9bad9eea87bc8318d0e649ac13d3595e8f228e7f6fac736b2701",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "ten is more than nine",
    "take": true,
+   "take_by_version": true,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.10.0\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "043b33461e332a74c8d5abdaf13fb84604685465e59ae50e53ccdbb25dda561641a73e604edd84a2dae9f91e0e840dde2c1934b45b84ae3d4f1d1db076011a02",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
    "held": {
     "version": "1.9.0",
-    "number": 11,
-    "rank": 0
+    "list": "{\n \"product\": \"android\",\n \"version\": \"1.9.0\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 11\n  }\n ]\n}\n",
+    "signature": "cfa47995e58cf143c63c8808e9379c0c47a0f6216e621a6fa0ff60334faa5055485d9cc0cf1159763d51dcd1422f31e08e3a06883651714be1f5e2266592d106",
+    "body": "globalThis.fox = 1; // celeste-script:12\n"
    }
   },
   {
    "name": "no signature",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -169,6 +192,7 @@
   {
    "name": "half a signature",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfa",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -177,6 +201,7 @@
   {
    "name": "a page instead of a signature",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "<html>404</html>",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -185,6 +210,7 @@
   {
    "name": "a signature of zeros",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -193,6 +219,7 @@
   {
    "name": "one bit of the signature",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfad338aa7e80a4d2c276eceb7ff132e1eb1dbebadb25b09836120d5ddd33340802",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -201,6 +228,7 @@
   {
    "name": "the same signature written another way",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "8c6354e50db3814aaf0241a2f389de439fce712eeca3e6c5a8735c13901e1cfac00ca0db9a07e51a4e89e322d02cc0001ebebadb25b09836120d5ddd33340812",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -209,6 +237,7 @@
   {
    "name": "another key",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "9e23976a6823509cb55bafac76ea184d028dcaa59a059fa52acf9f13612ac3dff2a5140a7c39d2441f3985b734c2f94ef1b06584659ea16b30684a26583b3005",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -217,6 +246,7 @@
   {
    "name": "the list of another product",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"desktop\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "714d494f58ce6f185b8726ebc7736b573745ca8a58031679a528f662062885eb8b7829fdc3b6588da27533624ce2476c4d5b90e2e59fa35b3fee412dfb95ce03",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -225,6 +255,7 @@
   {
    "name": "the list does not name the file",
    "take": false,
+   "take_by_version": false,
    "list": "{\n \"product\": \"android\",\n \"version\": \"1.2.3\",\n \"date\": \"2026-12-31\",\n \"files\": [\n  {\n   \"name\": \"Other.apk\",\n   \"size\": 1,\n   \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n   \"number\": 99\n  },\n  {\n   \"name\": \"celeste2.js\",\n   \"size\": 41,\n   \"sha256\": \"46fccfa1ec14864582ff593875d56fd90a104aa5e11283e15d01e000d84a8797\",\n   \"number\": 12\n  }\n ]\n}\n",
    "signature": "b0ea107a0fb35ab4bd9f5cf8a5066d061012568daaf8126caaf82009df23bc00be3312e8db0234f0ae2dbf30e64579d67a20129aecff56c8fb22cd2c3251a40a",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -233,6 +264,7 @@
   {
    "name": "signed, but no list",
    "take": false,
+   "take_by_version": false,
    "list": "[]\n",
    "signature": "706c4daef016275b3e646860dde29bbe91e19d74fa9448625924336412947a95c43ec899010c74ff3e6f266d1e06f4af22e270a876f93ecde0a27f6a29bb6a01",
    "body": "globalThis.fox = 1; // celeste-script:12\n",
@@ -241,6 +273,7 @@
   {
    "name": "signed, but not JSON",
    "take": false,
+   "take_by_version": false,
    "list": "celeste\n",
    "signature": "ef7e4d8aa6ac600faeb7a628277653997d6c6d8a162b55e94dbbd9aa173d5e85e704abb2ac54f607726bb032b9962b4939bb5968b745f236ad57f92f1ddc200e",
    "body": "globalThis.fox = 1; // celeste-script:12\n",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 -m unittest signed/test_release.py : release.py judges cases.json as the clients do, and refuses to give out what is not right"""
-import json, os, pathlib, shutil, sys, tempfile, unittest
+import http.server, json, os, pathlib, shutil, sys, tempfile, threading, unittest, urllib.error
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -10,23 +10,82 @@ CASES = json.loads(pathlib.Path(__file__).with_name("cases.json").read_text())
 
 
 def taken(case):
+    """what publish itself says of a release that would follow the one that is held"""
     keys = [bytes.fromhex(k) for k in CASES["keys"]]
     try:
         held, rank = release.opened(case["list"].encode(), case["signature"].encode(), CASES["product"], keys)
+        before = case["held"] and release.opened(case["held"]["list"].encode(), case["held"]["signature"].encode(), CASES["product"], keys)
+        release.follows(held, rank, before)
         entry = next(f for f in held["files"] if f["name"] == CASES["file"])
     except (release.Wrong, ValueError, KeyError, TypeError, StopIteration):
         return False
-    body, before = case["body"].encode(), case["held"]
-    if before and (rank, entry["number"]) <= (before["rank"], before["number"]):
-        return False
-    return len(body) == entry["size"] and release.digest(body) == entry["sha256"]
+    return release.is_whole(entry, case["body"].encode())
 
 
 class Judged(unittest.TestCase):
     def test_every_case(self):
         for case in CASES["cases"]:
             with self.subTest(case["name"]):
-                self.assertEqual(taken(case), case["take"])
+                self.assertEqual(taken(case), case["take_by_version"])
+
+
+class GitHub(unittest.TestCase):
+    """what the addresses of GitHub may answer, asked of a server of this computer"""
+
+    def setUp(self):
+        self.answers = {}
+        answers = self.answers
+
+        class Hand(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                code, body = answers.get(self.path.rsplit("/", 1)[-1], (404, b"Not Found"))
+                self.send_response(code)
+                self.send_header("content-length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hand)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.enterContext(mock.patch.object(release, "GITHUB", f"http://127.0.0.1:{server.server_port}"))
+        self.enterContext(mock.patch.object(release, "public_keys", lambda: [bytes.fromhex(k) for k in CASES["keys"]]))
+        good = CASES["cases"][0]
+        self.answers |= {"celeste.json": (200, good["list"].encode()), "celeste.json.sig": (200, good["signature"].encode())}
+
+    def test_a_list_that_is_there(self):
+        self.assertEqual(release.served_list("android")[0]["version"], "1.2.3")
+
+    def test_no_list_yet(self):
+        del self.answers["celeste.json"]
+        self.assertIsNone(release.served_list("android"))
+
+    def test_another_error_is_not_no_list(self):
+        self.answers["celeste.json"] = (403, b"rate limit")
+        with self.assertRaises(urllib.error.HTTPError):
+            release.served_list("android")
+
+    def test_a_page_instead_of_a_list(self):
+        self.answers |= {"celeste.json": (200, b"<html>"), "celeste.json.sig": (200, b"<html>")}
+        with self.assertRaises(release.Wrong):
+            release.served_list("android")
+
+    def test_a_file_that_is_not_the_signed_one(self):
+        self.answers |= {"celeste.js": (200, b"other"), "Other.apk": (200, b"o")}
+        with self.assertRaisesRegex(release.Wrong, "is not the one that was signed"):
+            release.served("android")
+
+    def test_a_release_of_a_key_that_was_retired_can_be_followed(self):
+        first, spare = CASES["keys"]
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(release, "public_keys", lambda: [bytes.fromhex(spare)]):
+            with self.assertRaises(release.Wrong):
+                release.served_list("android")
+            (pathlib.Path(work) / "former").write_text(first)
+            with mock.patch.object(release, "FORMER", pathlib.Path(work) / "former"):
+                self.assertEqual(release.served_list("android")[1], -1)
 
 
 class Published(unittest.TestCase):
@@ -66,9 +125,9 @@ class Published(unittest.TestCase):
 
     spoils = False
 
-    def publish(self, version="1.0.2", send=True, key=release.MAIN):
+    def publish(self, version="1.0.2", send=True, key=release.MAIN, mac=True):
         with mock.patch("builtins.print"):
-            release.publish("desktop", version, self.folder, self.vault / key, send)
+            release.publish("desktop", version, self.folder, self.vault / key, send, mac)
 
     def refused(self, why, **how):
         with self.assertRaisesRegex(release.Wrong, why):
@@ -82,6 +141,20 @@ class Published(unittest.TestCase):
     def test_nothing_is_sent_without_the_word(self):
         self.publish(send=False)
         self.assertEqual(self.sent, [])
+
+    def test_a_mac_file_that_is_not_ours_to_sign_is_not_in_the_list(self):
+        (self.folder / "celeste-mac").write_bytes(b"1.0.1")
+        self.pin()
+        self.publish(mac=False)
+        held = json.loads((self.folder / release.LIST).read_text())
+        self.assertEqual(sorted(held["setup"]), ["linux", "win"])
+        self.assertFalse(set(release.MAC) & {f["name"] for f in held["files"]})
+        self.assertEqual(self.sent, ["create", "download", "edit open"])
+
+    def test_a_mac_file_of_before_is_not_signed_as_new(self):
+        (self.folder / "celeste-mac").write_bytes(b"1.0.1")
+        self.pin()
+        self.refused("without the keys")
 
     def test_a_missing_file(self):
         (self.folder / "celeste.deb").unlink()

@@ -64,8 +64,8 @@ def main():
     program, site = build(work, [a, b]), Site(work / "site")
     wrong = []
 
-    def start(what, runs, keeps):
-        done = subprocess.run([program], capture_output=True, text=True, env=os.environ | {"HOME": str(work), "CFFIXED_USER_HOME": str(work)})
+    def start(what, runs, keeps, starts=0):
+        done = subprocess.run([program], capture_output=True, text=True, env=os.environ | {"HOME": str(work), "CFFIXED_USER_HOME": str(work), "STARTS": str(starts)})
         said = done.stdout.split("\n")[:2]
         good = len(said) == 2 and said[0].startswith(runs) and said[1] == keeps
         if not good:
@@ -98,6 +98,12 @@ def main():
     start("the spare key, with a lower number", "release 1.2.2", "8")
     site.out("9.9.9", 900, first)
     start("the first key after it", "release 1.2.3", "8")
+    start("the same, after three starts that did not last", "shipped", "none", starts=3)
+    start("and at the start after", "shipped", "none")
+    (program.parent.parent / "Resources/celeste.js").write_text("newer app // celeste-script:20\n")
+    start("the same, in a newer app", "newer app", "none")
+    site.out("9.9.10", 21, spare)
+    start("the spare key again", "newer app", "21")
     print("wrong:", len(wrong))
     sys.exit(bool(wrong))
 

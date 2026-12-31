@@ -17,7 +17,7 @@ struct Told final : celeste::Runtime {
 int main() {
     @autoreleasepool {
         Told runtime;
-        CountStart(0);
+        CountStart(getenv("STARTS") ? atoi(getenv("STARTS")) : 0);
         RunScript(runtime);
         printf("%s\n", runtime.ran.empty() ? "none" : runtime.ran[0].substr(0, runtime.ran[0].find('\n')).c_str());
         [NSThread sleepForTimeInterval:8];
