@@ -10,7 +10,8 @@ release.py served PRODUCT                            the same reading, of what G
 import datetime, hashlib, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-KEYS = HERE / "keys.txt"
+# a trial has keys of its own, beside the ones of our releases
+KEYS = pathlib.Path(os.environ.get("CELESTE_TRIAL_KEYS", HERE / "keys.txt"))
 VAULT = pathlib.Path(os.environ.get("CELESTE_KEYS", pathlib.Path.home() / "celeste-cles"))
 MAIN, SPARE = "release.key", "release-spare.key"
 LIST, SIGNATURE = "celeste.json", "celeste.json.sig"
@@ -241,6 +242,7 @@ def follows(held, rank, before):
 
 
 def publish(product, version, folder, private, send):
+    need("CELESTE_TRIAL_KEYS" not in os.environ, "the keys of a trial sign no release")
     repository, title, _ = PRODUCTS[product]
     look_at_files(product, version, folder)
     write_list(product, version, folder, private)
