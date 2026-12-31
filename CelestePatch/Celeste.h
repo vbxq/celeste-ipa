@@ -12,9 +12,8 @@ void CelesteLearnSite(void);
 void CelesteHookScript(void);
 
 NSURL *CelesteFolder(void);
-// asks an address as it is written, past the hooks
-void CelesteFetch(NSString *address, NSDictionary<NSString *, NSString *> *headers, BOOL follow,
-                  void (^done)(NSHTTPURLResponse *response, NSData *data));
+// asks an address as it is written, past the hooks; an answer longer than most is no answer
+void CelesteFetch(NSString *address, NSUInteger most, BOOL follow, void (^done)(NSInteger status, NSData *data));
 
 // Patch.m: what is made in the block keeps the address it is given
 void CelesteAsItIs(void (^block)(void));

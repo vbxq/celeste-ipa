@@ -21,8 +21,11 @@ NSURL *CelesteFolder(void) {
     return folder;
 }
 
-@interface CelesteFetcher : NSObject <NSURLSessionTaskDelegate>
+@interface CelesteFetcher : NSObject <NSURLSessionDataDelegate>
 @property BOOL follow;
+@property NSUInteger most;
+@property NSMutableData *data;
+@property (copy) void (^done)(NSInteger, NSData *);
 @end
 @implementation CelesteFetcher
 - (void)URLSession:(NSURLSession *)session
@@ -32,25 +35,31 @@ NSURL *CelesteFolder(void) {
              completionHandler:(void (^)(NSURLRequest *))completion {
     completion(self.follow ? request : nil);
 }
+- (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
+    if (self.data.length + data.length > self.most) [task cancel];
+    else [self.data appendData:data];
+}
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
+    if (error) NSLog(@"[Celeste] %@ was not reached: %@", task.originalRequest.URL, error.localizedDescription);
+    NSHTTPURLResponse *response = [task.response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)task.response : nil;
+    self.done(error ? 0 : response.statusCode, self.data);
+}
 @end
 
-void CelesteFetch(NSString *address, NSDictionary<NSString *, NSString *> *headers, BOOL follow,
-                  void (^done)(NSHTTPURLResponse *, NSData *)) {
+void CelesteFetch(NSString *address, NSUInteger most, BOOL follow, void (^done)(NSInteger, NSData *)) {
     CelesteAsItIs(^{
         NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:address]
                                                                cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                                            timeoutInterval:follow ? 60 : 5];
-        request.allHTTPHeaderFields = headers;
         CelesteFetcher *fetcher = [CelesteFetcher new];
         fetcher.follow = follow;
+        fetcher.most = most;
+        fetcher.data = [NSMutableData data];
+        fetcher.done = done;
         NSURLSession *session = [NSURLSession sessionWithConfiguration:NSURLSessionConfiguration.ephemeralSessionConfiguration
                                                               delegate:fetcher
                                                          delegateQueue:nil];
-        [[session dataTaskWithRequest:request
-                    completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-                        if (error) NSLog(@"[Celeste] %@ was not reached: %@", address, error.localizedDescription);
-                        done([response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil, data);
-                    }] resume];
+        [[session dataTaskWithRequest:request] resume];
         [session finishTasksAndInvalidate];
     });
 }
@@ -63,8 +72,7 @@ void CelesteLearnSite(void) {
 
     // away from the start of the app, which waits for nobody
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        CelesteFetch(@"https://" CELESTE_NAME "/api/v9/gateway", nil, NO, ^(NSHTTPURLResponse *response, NSData *data) {
-            NSInteger status = response.statusCode;
+        CelesteFetch(@"https://" CELESTE_NAME "/api/v9/gateway", 65536, NO, ^(NSInteger status, NSData *data) {
             const char *now = status >= 200 && status < 300 ? CELESTE_NAME : status >= 300 && status < 400 ? CELESTE_FORMER : NULL;
             if (!now) {
                 NSLog(@"[Celeste] celeste.gg answered %ld, still at %s", (long)status, CelesteSite());

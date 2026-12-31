@@ -6,9 +6,8 @@ IPA_IN="$(realpath -m "${1:-$ROOT/Discord.ipa}")"
 IPA_OUT="$(realpath -m "${2:-$ROOT/Celeste.ipa}")"
 # an android Discord.apk, for the sounds and fonts the app store only delivers to its own installations
 ANDROID="${ANDROID:-$ROOT/Discord.apk}"
-# the script of the android app too: beside this file, else the one of its newest release
+# the script of the android app too: beside this file, else the one of its newest release, once its signature is seen
 SCRIPT="${SCRIPT:-$ROOT/celeste.js}"
-[ -f "$SCRIPT" ] || SCRIPT="https://github.com/vbxq/celeste-patcher/releases/latest/download/celeste.js"
 # the share sheet, the screen broadcast and the lock screen only work with an app group of a paid apple team
 EXTENSIONS="${EXTENSIONS:-0}"
 EXTRACTED="${EXTRACTED:-$ROOT/discord-extracted}"
@@ -40,7 +39,7 @@ BINARY="$APP_DIR/$(basename "$APP_DIR" .app)"
 
 python3 "$MACHO_CHECK" "$APP_DIR"
 
-if [ -f "$SCRIPT" ]; then cp "$SCRIPT" "$APP_DIR/celeste.js"; else curl -fsSL "$SCRIPT" -o "$APP_DIR/celeste.js"; fi
+if [ -f "$SCRIPT" ]; then cp "$SCRIPT" "$APP_DIR/celeste.js"; else python3 "$ROOT/signed/release.py" get android celeste.js "$APP_DIR/celeste.js"; fi
 grep -q 'celeste-script:[0-9]' "$APP_DIR/celeste.js" || { echo "$SCRIPT has no number, it is older than this app"; exit 1; }
 
 OPTIONS=()

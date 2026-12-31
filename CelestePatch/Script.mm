@@ -1,4 +1,6 @@
 #import "Celeste.h"
+#import "keys.h"
+#import "signed.h"
 #import <objc/runtime.h>
 #include <memory>
 #include <string>
@@ -30,11 +32,22 @@ struct Script final : Buffer {
 };
 }  // namespace celeste
 
-static NSString *const kNewest = @"https://github.com/vbxq/celeste-patcher/releases/latest/download/celeste.js";
+// tests/script_test.mm gives its own
+#ifndef CELESTE_RELEASES
+#define CELESTE_RELEASES @"https://github.com/vbxq/celeste-patcher/releases/"
+#endif
+static NSString *const kReleases = CELESTE_RELEASES;
+static const char *const kKeys[] = {CELESTE_KEYS};
 static const char kMark[] = "celeste-script:";
 
-static NSURL *Kept(void) { return [CelesteFolder() URLByAppendingPathComponent:@"celeste.js"]; }
-static NSURL *KeptTag(void) { return [CelesteFolder() URLByAppendingPathComponent:@"celeste.js.etag"]; }
+// the script a release gave, under the first letters of its sum, and the signature and the signed list that name it
+static NSURL *Scripts(void) { return [CelesteFolder() URLByAppendingPathComponent:@"script" isDirectory:YES]; }
+static NSURL *Words(void) { return [Scripts() URLByAppendingPathComponent:@"celeste.js.signed"]; }
+static NSURL *Place(const CelesteEntry &entry) {
+    NSMutableString *name = [NSMutableString string];
+    for (int i = 0; i < 8; i++) [name appendFormat:@"%02x", entry.sha256[i]];
+    return [Scripts() URLByAppendingPathComponent:[name stringByAppendingString:@"-celeste.js"]];
+}
 static NSURL *Starts(void) { return [CelesteFolder() URLByAppendingPathComponent:@"starts.txt"]; }
 
 // a script says which one it is; one that does not was made before the iphone was known
@@ -53,12 +66,48 @@ static NSData *Shipped(void) {
     return [NSData dataWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"celeste" withExtension:@"js"]];
 }
 
-static void Forget(void) {
-    for (NSURL *file in @[ Kept(), KeptTag() ]) {
-        NSError *error = nil;
-        if (![NSFileManager.defaultManager removeItemAtURL:file error:&error] && error.code != NSFileNoSuchFileError)
-            NSLog(@"[Celeste] %@ stays: %@", file.lastPathComponent, error);
+static void Remove(NSURL *file) {
+    NSError *error = nil;
+    if (![NSFileManager.defaultManager removeItemAtURL:file error:&error] && error.code != NSFileNoSuchFileError)
+        NSLog(@"[Celeste] %@ stays: %@", file.lastPathComponent, error);
+}
+
+static BOOL Read(NSData *list, NSData *signature, CelesteEntry *entry) {
+    NSString *words = [[NSString alloc] initWithData:signature encoding:NSASCIIStringEncoding] ?: @"";
+    const char *why = CelesteReadList(list.bytes, list.length, words.UTF8String, "android", "celeste.js", kKeys, sizeof kKeys / sizeof *kKeys, entry);
+    if (why) NSLog(@"[Celeste] %s", why);
+    return !why;
+}
+
+// what is kept is looked at again each time, its signature and its sum
+static NSData *Kept(CelesteEntry *entry, NSData **list) {
+    NSData *all = [NSData dataWithContentsOfURL:Words()];
+    if (!all) return nil;
+    NSRange line = [all rangeOfData:[NSData dataWithBytes:"\n" length:1] options:0 range:NSMakeRange(0, all.length)];
+    if (line.location == NSNotFound) return nil;
+    NSUInteger after = NSMaxRange(line);
+    *list = [all subdataWithRange:NSMakeRange(after, all.length - after)];
+    if (!Read(*list, [all subdataWithRange:NSMakeRange(0, line.location)], entry)) return nil;
+    NSData *script = [NSData dataWithContentsOfURL:Place(*entry)];
+    if (script && CelesteIsWhole(entry, script.bytes, script.length)) return script;
+    NSLog(@"[Celeste] the script that was kept is not the one that was signed");
+    return nil;
+}
+
+// the list is written last and names the file: whatever stops this, what was kept before is still whole
+static void Keep(const CelesteEntry &entry, NSData *script, NSData *signature, NSData *list) {
+    NSError *error = nil;
+    NSMutableData *words = [NSMutableData dataWithData:signature];
+    if (((const char *)words.bytes)[words.length - 1] != '\n') [words appendBytes:"\n" length:1];
+    [words appendData:list];
+    if (![NSFileManager.defaultManager createDirectoryAtURL:Scripts() withIntermediateDirectories:YES attributes:nil error:&error] ||
+        ![script writeToURL:Place(entry) options:NSDataWritingAtomic error:&error] || ![words writeToURL:Words() options:NSDataWritingAtomic error:&error]) {
+        NSLog(@"[Celeste] the new script is not kept: %@", error);
+        return;
     }
+    for (NSURL *file in [NSFileManager.defaultManager contentsOfDirectoryAtURL:Scripts() includingPropertiesForKeys:nil options:0 error:nil])
+        if (![file.lastPathComponent isEqualToString:Place(entry).lastPathComponent] && ![file.lastPathComponent isEqualToString:Words().lastPathComponent]) Remove(file);
+    NSLog(@"[Celeste] script %lld of %s is for the next start", entry.number, entry.version);
 }
 
 static BOOL Evaluate(celeste::Runtime &runtime, NSData *script, const char *name) {
@@ -79,22 +128,20 @@ static void CountStart(NSInteger n) {
         NSLog(@"[Celeste] the start is not counted: %@", error);
 }
 
-static void FetchNewest(NSInteger running) {
-    BOOL have = [NSFileManager.defaultManager fileExistsAtPath:Kept().path];
-    NSString *tag = have ? [NSString stringWithContentsOfURL:KeptTag() encoding:NSUTF8StringEncoding error:nil] : nil;
-    CelesteFetch(kNewest, tag ? @{@"If-None-Match" : tag} : nil, YES, ^(NSHTTPURLResponse *response, NSData *data) {
-        if (response.statusCode != 200) return;
-        NSInteger number = Number(data);
-        if (number <= running) return;
-        NSError *error = nil;
-        NSString *newTag = [response valueForHTTPHeaderField:@"Etag"];
-        if (![data writeToURL:Kept() options:NSDataWritingAtomic error:&error] ||
-            (newTag && ![newTag writeToURL:KeptTag() atomically:YES encoding:NSUTF8StringEncoding error:&error])) {
-            NSLog(@"[Celeste] the new script is not kept: %@", error);
-            Forget();
-            return;
-        }
-        NSLog(@"[Celeste] script %ld is for the next start", (long)number);
+static void FetchNewest(NSData *keptList, int rank, int64_t running) {
+    NSString *newest = [kReleases stringByAppendingString:@"latest/download/celeste.json"];
+    CelesteFetch(newest, 65536, YES, ^(NSInteger status, NSData *list) {
+        if (status != 200 || [list isEqualToData:keptList]) return;
+        CelesteFetch([newest stringByAppendingString:@".sig"], 1024, YES, ^(NSInteger status, NSData *signature) {
+            CelesteEntry entry;
+            if (status != 200 || !Read(list, signature, &entry) || !CelesteIsAbove(&entry, rank, running)) return;
+            NSString *address = [NSString stringWithFormat:@"%@download/v%s/celeste.js", kReleases, entry.version];
+            CelesteFetch(address, (NSUInteger)entry.size, YES, ^(NSInteger status, NSData *script) {
+                if (status != 200) return;
+                if (CelesteIsWhole(&entry, script.bytes, script.length)) Keep(entry, script, signature, list);
+                else NSLog(@"[Celeste] the script that came is not the one that was signed");
+            });
+        });
     });
 }
 
@@ -110,10 +157,17 @@ static void RunScript(celeste::Runtime &runtime) {
         return;
     }
 
-    NSData *script = Shipped(), *kept = [NSData dataWithContentsOfURL:Kept()];
-    if (kept) {
-        if (starts < 3 && Number(kept) > Number(script)) script = kept;
-        else Forget();
+    CelesteEntry entry = {};
+    NSData *list = nil, *script = Shipped(), *kept = Kept(&entry, &list);
+    int rank = 0;
+    if (kept && starts < 3 && CelesteIsAbove(&entry, 0, Number(script))) {
+        script = kept;
+        rank = entry.rank;
+    } else {
+        kept = list = nil;
+        Remove(Scripts());
+        // where the versions before kept theirs, without a signature
+        for (NSString *name in @[ @"celeste.js", @"celeste.js.etag" ]) Remove([CelesteFolder() URLByAppendingPathComponent:name]);
     }
     if (!script) {
         NSLog(@"[Celeste] the app holds no script");
@@ -132,11 +186,11 @@ static void RunScript(celeste::Runtime &runtime) {
     [globals appendData:json];
     if (!Evaluate(runtime, globals, "celeste-loader")) return;
     NSInteger number = Number(script);
-    if (!Evaluate(runtime, script, "celeste") && script == kept) Forget();
+    if (!Evaluate(runtime, script, "celeste") && script == kept) Remove(Scripts());
     NSLog(@"[Celeste] script %ld ran, the site is %s", (long)number, CelesteSite());
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        FetchNewest(number);
+        FetchNewest(list, rank, number);
     });
 }
 
