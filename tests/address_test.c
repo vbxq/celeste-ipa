@@ -62,6 +62,9 @@ int main(void) {
     // what somebody put at discord is only there
     Is(CelesteAddress, "https://cdn.discordapp.com/attachments/1/2/a.png", "as it is");
     Is(CelesteAddress, "https://cdn.celeste.gg/attachments/1/2/a.png", "as it is");
+    Is(CelesteAddress, "https://media.discordapp.net/external/Tv-D/https/i.ytimg.com/vi/a/hq720.jpg?width=400", "as it is");
+    // the picture of an activity, as the script gives it: its signature stays whole
+    Is(CelesteAddress, "https://media.celeste.gg/external/12c0/https/i.ytimg.com/vi/a/hq720.jpg?ex=6b397360&is=6b3821e0&hm=89e6", "as it is");
     // trackers, crash reports, discord's updates
     Is(CelesteAddress, "https://xrmlnp.launches.appsflyersdk.com/api/v6.1/iosevent", "refused");
     Is(CelesteAddress, "https://o64374.ingest.sentry.io/api/230973/envelope/", "refused");
